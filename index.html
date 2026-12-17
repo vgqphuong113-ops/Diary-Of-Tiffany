@@ -366,7 +366,11 @@ const ENERGY=[
  ['Năng lượng ý tưởng và kết nối. Hợp để thử cách học mới hoặc gặp nhóm bạn tử tế.',['Your different is your gift.','Fresh ideas come to minds that rest and wander.','Find your people and keep them close.']],
  ['Mặt Trăng về cung Mặt Trời của bạn: trực giác mạnh, dễ xúc động. Thiền 15 phút, cầu nguyện, đi chùa, nghỉ ngơi.',['Trust the quiet voice inside. It knows the way.','Rest is sacred. Dreams need stillness to grow.','Flow like water: soft, patient, unstoppable.']]
 ];
-function energyOf(k){const i=diff(M0,k);if(i<0||i>=MOON.length)return null;return{sign:parseInt(MOON[i],12),phase:PHASE[i],rx:MRX[i]==='r'}}
+function calcEnergy(k){const A=window.Astronomy,t=new Date(k+'T12:00:00+07:00'),lon=(b,d)=>A.Ecliptic(A.GeoVector(b,d,true)).elon;
+ const p=A.MoonPhase(t);let dm=lon(A.Body.Mercury,new Date(t.getTime()+36e5))-lon(A.Body.Mercury,t);if(dm>180)dm-=360;if(dm<-180)dm+=360;
+ return{sign:Math.floor(lon(A.Body.Moon,t)/30)%12,phase:p<12||p>348?'n':Math.abs(p-180)<12?'f':'.',rx:dm<0}}
+function loadAstro(){if(loadAstro.p)return;loadAstro.p=1;const s=document.createElement('script');s.src='astronomy.js';s.onload=()=>{try{render()}catch(e){}};document.head.appendChild(s)}
+function energyOf(k){const i=diff(M0,k);if(i>=0&&i<MOON.length)return{sign:parseInt(MOON[i],12),phase:PHASE[i],rx:MRX[i]==='r'};if(window.Astronomy){try{return calcEnergy(k)}catch(e){return null}}loadAstro();return null}
 function renderEnergy(){
  const k=cur,e=energyOf(k),el=$('#energy');if(!e){el.hidden=true;return}el.hidden=false;
  const [note,qs]=ENERGY[e.sign],q=qs[(diff(M0,k)*7)%3];
