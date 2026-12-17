@@ -151,6 +151,23 @@ details summary{cursor:pointer;color:var(--soft);font-weight:500;min-height:44px
 .vbth{width:84px;height:84px;border-radius:16px;background:var(--rose2) center/cover no-repeat;border:1px solid var(--line);display:grid;place-items:center;color:var(--soft);font-size:12px;text-align:center;overflow:hidden}
 .vbth img{width:100%;height:100%;object-fit:cover}
 #vbprev{width:100%;max-width:360px;display:block;margin:10px auto 0;border-radius:18px;box-shadow:0 10px 30px -14px rgba(160,90,120,.5)}
+.bkhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.book{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:10px;text-align:left;display:grid;gap:8px;align-content:start}
+.cover{aspect-ratio:2/3;border-radius:12px;overflow:hidden;display:grid;place-items:center;padding:10px;text-align:center;font:italic 600 18px/1.2 "Cormorant Garamond",serif;color:#8a4a64}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cover:has(img){padding:0}
+.book b{font-weight:600;font-size:15px;line-height:1.3}
+.book small{color:var(--soft);font-size:13px}
+.stars{color:#e9a6bd;letter-spacing:1px}
+.rate button{border:0;background:none;font-size:28px;color:var(--line);min-width:40px;min-height:44px;padding:0}
+.rate button[aria-pressed=true]{color:#ef9db5}
+.quotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:10px 0}
+.quotes figure{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.quotes figure>div{position:relative;aspect-ratio:3/4;background:var(--rose2)}
+.quotes img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;display:block}
+.quotes figure button{position:absolute;top:4px;right:4px;border:0;border-radius:999px;width:32px;height:32px;background:rgba(255,255,255,.9);color:#3d2530}
+.quotes textarea{border:0;border-top:1px solid var(--line);border-radius:0;min-height:56px;font-size:14px}
 .auth{position:fixed;inset:0;z-index:30;background:url(y2027/tulips.jpg) right bottom/auto 55% no-repeat,radial-gradient(circle at 10% 15%,var(--rose2) 0,transparent 35%),radial-gradient(circle at 30% 90%,var(--lav) 0,transparent 35%),#fff;display:grid;place-items:center;padding:16px}
 .auth form:not([hidden]){display:grid}
 .auth form{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;width:min(400px,100%);display:grid;gap:12px}
@@ -179,6 +196,7 @@ details summary{cursor:pointer;color:var(--soft);font-weight:500;min-height:44px
  <button data-v="progress">Tiến độ</button>
  <button data-v="week">Nhìn lại tuần</button>
  <button data-v="history">Trang nhật ký</button>
+ <button data-v="books">Tủ sách</button>
  <button data-v="year">Tổng kết năm</button>
  <button data-v="stars">Bản đồ sao</button>
  <button data-v="settings">Cài đặt</button>
@@ -273,6 +291,10 @@ details summary{cursor:pointer;color:var(--soft);font-weight:500;min-height:44px
    <p class="muted" style="margin:12px 0 0">Chiêm tinh là tấm gương để suy ngẫm, không phải lời tiên đoán. Bạn vẫn là người cầm lái.</p></div>
  </section>
 
+ <section id="v-books" hidden>
+  <div id="bkmain"></div>
+  <div id="bkedit" hidden></div>
+ </section>
  <section id="v-settings" hidden>
   <div class="card set">
    <h2>Quét hoá đơn</h2>
@@ -452,7 +474,7 @@ s+=`<path d="M${x} 90 Q${x+3} ${90-h/2} ${x} ${90-h}" stroke="#8aa77a" stroke-wi
 svg.innerHTML=s}
 
 /* tabs */
-const views=['today','progress','week','history','year','stars','settings'];
+const views=['today','progress','week','history','books','year','stars','settings'];
 function show(v){views.forEach(x=>{$('#v-'+x).hidden=x!==v});document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));render();if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(views.includes(h))show(h)});
@@ -596,7 +618,7 @@ function renderNudges(){
  if((dow===0||dow===6)&&!weeks[wk]?.proud)out.push('Cuối tuần rồi. Dành 5 phút <b>nhìn lại tuần</b> nhé.');
  const ys=yearStart();
  if(t>='2027-01-01'){
-  const doy=diff(ys,t)+1,exp=Math.floor(TGT.books*doy/365),bk=count('bookDone');
+  const doy=diff(ys,t)+1,exp=Math.floor(TGT.books*doy/365),bk=booksIn(ys);
   if(bk<exp)out.push(`Đã đọc xong ${bk} cuốn, theo nhịp ${fmt(TGT.books)} cuốn/năm thì lúc này khoảng ${exp}. Đọc 10 trang trước khi ngủ nhé.`);
   const pg=Object.values(days).filter(x=>(x.events||{}).pagoda).map(x=>x.date).sort().at(-1);
   if(TGT.pagoda>0&&doy>60&&(!pg||diff(pg,t)>Math.round(365/TGT.pagoda)))out.push(`Lâu rồi chưa đi chùa. Mục tiêu năm nay là ${fmt(TGT.pagoda)} lần, lên lịch cho cuối tuần tới nhé.`);
@@ -626,7 +648,7 @@ function renderProgress(){
  const SPX={
   health:()=>W>0?(wl?`<div class="stat"><div class="row"><span>Cân nặng gần nhất</span><span><span class="big">${fmt(wl.weight)}</span> kg</span></div><span class="muted">${wl.weight<=W?'Đã chạm '+fmt(W)+' kg!':'Còn '+fmt(wl.weight-W)+' kg nữa đến '+fmt(W)+' kg'}${w.length>1?' · lần đầu ghi '+fmt(w[0].weight)+' kg':''}</span></div>`:`<p class="muted">Ghi cân nặng ở mục "Thêm số liệu" để thấy đường đến ${fmt(W)} kg.</p>`):'',
   study:()=>toT>=0||t<'2027-04-01'?`<div class="stat"><div class="row"><span>Luận văn thạc sĩ</span><span class="muted">${toT>=0?'nộp sau '+toT+' ngày':'bảo vệ tháng 3'}</span></div><span class="muted">Đã làm ${list.filter(d=>d.habits?.thesis).length} buổi</span></div>`:'',
-  spirit:()=>(TGT.books>0?meter(count('bookDone'),TGT.books,'Sách đã đọc xong',' cuốn'):'')+(TGT.pagoda>0?meter(count('pagoda'),TGT.pagoda,'Đi chùa',' lần'):'')+`<p class="muted" style="margin:0">Du lịch: biển ${count('sea')?'✓ '+count('sea')+' lần':'chưa'} · núi ${count('mountain')?'✓ '+count('mountain')+' lần':'chưa'}</p>`,
+  spirit:()=>(TGT.books>0?meter(booksIn(ys),TGT.books,'Sách đã đọc xong',' cuốn'):'')+(TGT.pagoda>0?meter(count('pagoda'),TGT.pagoda,'Đi chùa',' lần'):'')+`<p class="muted" style="margin:0">Du lịch: biển ${count('sea')?'✓ '+count('sea')+' lần':'chưa'} · núi ${count('mountain')?'✓ '+count('mountain')+' lần':'chưa'}</p>`,
   family:()=>`<p class="muted" style="margin:0">Ngày lễ bên gia đình: ${count('familyDay')} lần</p>`,
   love:()=>`<p class="muted" style="margin:0">Khoảnh khắc đáng nhớ: ${count('date')}</p>`
  };
@@ -805,6 +827,70 @@ $('#vbedit').addEventListener('click',e=>{const b=e.target.closest('button');if(
  if(b.id==='vbSave'){const items={};for(const[k,v]of Object.entries(vbd.items))if(v&&(v.p||v.c))items[k]={...(v.p?{p:v.p}:{}),...(v.c?{c:v.c.trim()}:{})};queue('weeks','v'+vbY,{motto:(vbd.motto||'').trim(),hero:vbd.hero||null,items});toast('Đã lưu vision board '+vbY);const y=vbY;closeBoard();return}
 });
 
+/* books */
+let bkY=null,bkOpen=null,bkDelArm=false;
+const BKC=['#fde8ef','#ece6fb','#e3f5ec','#fff0e4','#e6f1fb','#fff8dc'];
+const bookIds=()=>Object.keys(weeks).filter(k=>/^b[a-z0-9]{6,}$/.test(k)&&!weeks[k].deleted);
+function booksIn(from,to='9999'){const shelf=bookIds().map(k=>weeks[k]).filter(b=>b.status==='done'&&b.end&&b.end>=from&&b.end<to);const dates=new Set(shelf.map(b=>b.end));
+ return shelf.length+Object.values(days).filter(d=>d.date>=from&&d.date<to&&(d.events||{}).bookDone&&!dates.has(d.date)).length}
+const stars=n=>n?`<span class="stars" aria-label="${n} sao">${'★'.repeat(n)}${'☆'.repeat(5-n)}</span>`:'';
+const coverHTML=(b,k)=>`<div class="cover" style="background:${BKC[[...k].reduce((a,c)=>a+c.charCodeAt(0),0)%BKC.length]}">${b.cover?`<img data-p="${esc(b.cover)}" src="${pimg(b.cover)}" alt="Bìa ${esc(b.title||'')}" loading="lazy">`:esc(b.title||'Sách mới')}</div>`;
+function renderBooks(){
+ if(bkOpen&&weeks[bkOpen]&&!weeks[bkOpen].deleted){if(!$('#bkedit').hidden&&$('#bkedit').dataset.k===bkOpen&&$('#bkedit').contains(document.activeElement))return;drawBook();return}
+ bkOpen=null;$('#bkedit').hidden=true;$('#bkmain').hidden=false;
+ const t=todayK(),ty=+t.slice(0,4);if(!bkY)bkY=ty;const y=bkY;useGoals(y);
+ const all=bookIds().map(k=>[k,weeks[k]]);
+ const done=all.filter(([,b])=>b.status==='done'&&(b.end||'').startsWith(y+'-')).sort((a,b)=>(b[1].end||'')<(a[1].end||'')?-1:1);
+ const reading=all.filter(([,b])=>b.status==='reading'),want=all.filter(([,b])=>b.status==='want');
+ const n=booksIn(y+'-01-01',(y+1)+'-01-01'),goal=TGT.books||0,qn=all.reduce((s,[,b])=>s+(b.quotes||[]).length,0);
+ const card=([k,b])=>`<button class="book" data-bk="${k}">${coverHTML(b,k)}<b>${esc(b.title||'Chưa đặt tên')}</b>${b.author?`<small>${esc(b.author)}</small>`:''}${stars(b.rating)}${(b.quotes||[]).length?`<small>${b.quotes.length} trích đoạn</small>`:''}</button>`;
+ const sec=(h,list,empty)=>`<div class="card"><h3>${h}</h3>${list.length?`<div class="shelf">${list.map(card).join('')}</div>`:`<p class="muted" style="margin:0">${empty}</p>`}</div>`;
+ $('#bkmain').innerHTML=`<div class="card"><div class="bkhead"><button class="ib" id="bkPrev" aria-label="Năm trước">‹</button><h2 style="margin:0">Tủ sách ${y}</h2><button class="ib" id="bkNext" aria-label="Năm sau" ${y>=ty?'disabled':''}>›</button></div>
+  <div class="yr">${`<div><div class="muted">Đã đọc xong</div><div class="big" style="font-size:26px">${n}${goal?' / '+fmt(goal):''}</div></div><div><div class="muted">Đang đọc</div><div class="big" style="font-size:26px">${reading.length}</div></div><div><div class="muted">Trích đoạn đã lưu</div><div class="big" style="font-size:26px">${qn}</div></div>`}</div>
+  ${goal?`<div class="meter"><b style="width:${Math.min(100,n/goal*100)}%"></b></div>`:''}
+  <div style="margin-top:12px"><button class="btn" id="bkAdd">+ Thêm sách</button></div></div>
+  ${y===ty?sec('Đang đọc',reading,'Chưa có cuốn nào đang đọc. Bấm "Thêm sách" để bắt đầu nhé.'):''}
+  ${sec('Đã đọc xong năm '+y,done,'Chưa có cuốn nào đọc xong trong năm này.')}
+  ${y===ty&&want.length?sec('Muốn đọc',want,''):''}`;
+}
+function drawBook(){
+ const k=bkOpen,b=weeks[k];$('#bkmain').hidden=true;$('#bkedit').hidden=false;$('#bkedit').dataset.k=k;
+ const st=[['want','Muốn đọc'],['reading','Đang đọc'],['done','Đã đọc xong']];
+ $('#bkedit').innerHTML=`<div class="card"><button class="btn ghost" id="bkBack">‹ Về tủ sách</button></div>
+ <div class="card"><div class="vbrow" style="grid-template-columns:110px minmax(0,1fr)"><div>${coverHTML(b,k)}<label class="upl" style="margin-top:8px;padding:6px 12px;min-height:38px;font-size:14px"><input type="file" accept="image/*" id="bkCover"><span>${b.cover?'Đổi bìa':'Ảnh bìa'}</span></label></div>
+ <div><label class="lbl">Tên sách<input type="text" data-bf="title" value="${esc(b.title||'')}" placeholder="vd: Nhà giả kim"></label><label class="lbl" style="display:block;margin-top:8px">Tác giả<input type="text" data-bf="author" value="${esc(b.author||'')}"></label></div></div>
+ <div class="cats" style="margin-top:12px">${st.map(([v,l])=>`<button data-bs="${v}" aria-pressed="${b.status===v}">${l}</button>`).join('')}</div>
+ <div class="nums" style="margin-top:10px"><label>Bắt đầu đọc<input type="date" data-bf="start" value="${esc(b.start||'')}"></label>${b.status==='done'?`<label>Đọc xong ngày<input type="date" data-bf="end" value="${esc(b.end||'')}"></label>`:''}</div>
+ <div class="lbl" style="margin-top:10px">Mình chấm</div><div class="rate">${[1,2,3,4,5].map(i=>`<button data-br="${i}" aria-pressed="${(b.rating||0)>=i}" aria-label="${i} sao">★</button>`).join('')}</div>
+ <label class="lbl" style="display:block;margin-top:6px">Cảm nhận<textarea data-bf="note" placeholder="Cuốn sách này để lại điều gì cho mình?">${esc(b.note||'')}</textarea></label></div>
+ <div class="card"><h3>Trích đoạn yêu thích</h3><p class="muted" style="margin:0">Chụp trang sách có đoạn bạn thích rồi tải lên. Có thể ghi thêm vì sao mình thích đoạn đó.</p>
+ <div class="quotes">${(b.quotes||[]).map((q,i)=>`<figure><div><img data-p="${esc(q.p)}" src="${pimg(q.p)}" alt="Trích đoạn ${i+1}" loading="lazy"><button data-bqx="${i}" aria-label="Xoá trích đoạn">✕</button></div><textarea data-bq="${i}" placeholder="Ghi chú...">${esc(q.n||'')}</textarea></figure>`).join('')}</div>
+ <label class="upl"><input type="file" accept="image/*" multiple id="bkQ"><span>Thêm ảnh trích đoạn</span></label> <span class="muted" id="bkMsg"></span></div>
+ <div class="card"><button class="btn ghost" id="bkDel">${bkDelArm?'Bấm lần nữa để xoá hẳn cuốn này':'Xoá cuốn sách này'}</button></div>`;
+ if(typeof hydrate==='function')hydrate();
+}
+const bkSave=o=>{const k=bkOpen;weeks[k]={...weeks[k],...o};queue('weeks',k,weeks[k])};
+$('#bkmain').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='bkPrev'){bkY--;renderBooks()}else if(b.id==='bkNext'){bkY++;renderBooks()}
+ else if(b.id==='bkAdd'){const k='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);weeks[k]={status:'reading',start:todayK(),quotes:[],created:Date.now()};queue('weeks',k,weeks[k]);bkOpen=k;bkDelArm=false;drawBook();scrollTo(0,$('#v-books').offsetTop-60);$('#bkedit [data-bf="title"]')?.focus()}
+ else if(b.dataset.bk){bkOpen=b.dataset.bk;bkDelArm=false;drawBook();scrollTo(0,$('#v-books').offsetTop-60)}});
+$('#bkedit').addEventListener('input',e=>{const el=e.target;if(!bkOpen)return;
+ if(el.dataset.bf){bkSave({[el.dataset.bf]:el.value});if(el.dataset.bf==='title'&&!weeks[bkOpen].cover){const c=$('#bkedit .cover');if(c)c.textContent=el.value||'Sách mới'}}
+ else if(el.dataset.bq!=null){const q=[...(weeks[bkOpen].quotes||[])];q[+el.dataset.bq]={...q[+el.dataset.bq],n:el.value};bkSave({quotes:q})}});
+$('#bkedit').addEventListener('click',e=>{const im=e.target.closest('.quotes img');if(im){$('#lbimg').src=im.src;$('#lb').hidden=false;return}
+ const b=e.target.closest('button');if(!b||!bkOpen)return;const bk=weeks[bkOpen];
+ if(b.id==='bkBack'){const x=weeks[bkOpen];if(!x.title&&!x.author&&!x.cover&&!(x.quotes||[]).length&&!x.note)bkSave({deleted:true});bkOpen=null;renderBooks();return}
+ if(b.dataset.bs){const o={status:b.dataset.bs};if(o.status==='done'&&!bk.end)o.end=todayK();bkSave(o);drawBook();if(o.status==='done')toast('Thêm một cuốn đã đọc xong. Giỏi quá!');return}
+ if(b.dataset.br){const v=+b.dataset.br;bkSave({rating:bk.rating===v?0:v});drawBook();return}
+ if(b.dataset.bqx!=null){const q=[...(bk.quotes||[])];q.splice(+b.dataset.bqx,1);bkSave({quotes:q});drawBook();return}
+ if(b.id==='bkDel'){if(!bkDelArm){bkDelArm=true;drawBook();return}bkSave({deleted:true});bkOpen=null;bkDelArm=false;toast('Đã xoá cuốn sách');renderBooks();return}
+});
+$('#bkedit').addEventListener('change',async e=>{const el=e.target;if(!bkOpen||!el.files?.length)return;const k=bkOpen;
+ if(el.id==='bkCover'){try{const bl=await shrink(el.files[0]);const a=await assets.upload(bl);vbLocal[a.id]=URL.createObjectURL(bl);bkSave({cover:a.id});drawBook()}catch(err){toast('Không tải được ảnh: '+(err?.message||'lỗi'))}return}
+ if(el.id==='bkQ'){const files=[...el.files];let i=0;for(const f of files){$('#bkMsg').textContent=`Đang tải ${++i}/${files.length}...`;try{const bl=await shrink(f);const a=await assets.upload(bl);vbLocal[a.id]=URL.createObjectURL(bl);const q=[...(weeks[k].quotes||[]),{p:a.id,t:Date.now()}];weeks[k]={...weeks[k],quotes:q};queue('weeks',k,weeks[k])}catch(err){toast('Không tải được ảnh: '+(err?.message||'lỗi'))}}
+  if(bkOpen===k)drawBook();toast('Đã lưu trích đoạn')}
+});
+
 /* week */
 function weekStart(k){const d=parse(k),w=(d.getDay()+6)%7;return addD(k,-w)}
 function weekId(k){return 'w'+weekStart(k)}
@@ -868,7 +954,7 @@ function yearHTML(y,D,forFile){
  const habRows=Object.entries(D.hab).sort((a,b)=>b[1]-a[1]);const mx=habRows[0]?.[1]||1;
  const catRows=Object.entries(D.cat).sort((a,b)=>b[1]-a[1]);const cmx=catRows[0]?.[1]||1;
  const img=id=>forFile?'':`<img data-p="${esc(id)}" src="${typeof purl==='function'?purl(id):'/_blob/'+encodeURIComponent(id)}" alt="" loading="lazy">`;
- return `<div class="card"><h3>Những con số của ${y}</h3><div class="yr">${st('Ngày có ghi',D.written.length)}${st('Sách đọc xong',(D.ev.bookDone||0)+'/'+fmt({...DEF_GOALS.t,...(goalsOf(y).t||{})}.books))}${st('Đi chùa',(D.ev.pagoda||0)+' lần')}${st('Biển · núi',(D.ev.sea||0)+' · '+(D.ev.mountain||0))}${st('Đã để dành',fmt(D.saved)+'/60 tr')}${st('Đã chi',money(D.spentT))}${D.income?st('Thu nhập',fmt(D.income)+' tr'):''}${D.w.length?st('Cân nặng',fmt(D.w[0].weight)+' → '+fmt(D.w.at(-1).weight)+' kg'):''}</div>
+ return `<div class="card"><h3>Những con số của ${y}</h3><div class="yr">${st('Ngày có ghi',D.written.length)}${st('Sách đọc xong',booksIn(y+'-01-01',(y+1)+'-01-01')+'/'+fmt({...DEF_GOALS.t,...(goalsOf(y).t||{})}.books))}${st('Đi chùa',(D.ev.pagoda||0)+' lần')}${st('Biển · núi',(D.ev.sea||0)+' · '+(D.ev.mountain||0))}${st('Đã để dành',fmt(D.saved)+'/60 tr')}${st('Đã chi',money(D.spentT))}${D.income?st('Thu nhập',fmt(D.income)+' tr'):''}${D.w.length?st('Cân nặng',fmt(D.w[0].weight)+' → '+fmt(D.w.at(-1).weight)+' kg'):''}</div>
  ${moodTop.length?`<p class="muted" style="margin:6px 0 0">Tâm trạng: ${moodTop.map(([m,n])=>{const o=MOODS.find(x=>x[0]===m);return `<span style="color:${o?.[2]||'inherit'}">●</span> ${o?.[1]||m} ${n} ngày`}).join(' · ')}</p>`:''}</div>
  <div class="card"><h3>Thói quen đã giữ</h3>${habRows.length?habRows.map(([h,n])=>`<div class="bar"><span>${HAB[h].n}</span><span><b style="width:${n/mx*100}%"></b></span><span>${n} ngày · dài nhất ${D.best[h]}</span></div>`).join(''):'<p class="muted">Chưa có dữ liệu.</p>'}</div>
  ${catRows.length?`<div class="card"><h3>Tiền đã đi đâu</h3>${catRows.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><span><b style="width:${v/cmx*100}%"></b></span><span>${money(v)}</span></div>`).join('')}</div>`:''}
@@ -893,7 +979,7 @@ function render(){
  const v=views.find(x=>!$('#v-'+x).hidden);
  applyBoard();
  useGoals(+(v==='today'?cur:todayK()).slice(0,4));
- if(v==='today')renderToday();else if(v==='progress')renderProgress();else if(v==='week')renderWeek();else if(v==='year')renderYear();else if(v==='stars')renderStars();else if(v==='settings')renderSettings();else renderHistory();
+ if(v==='today')renderToday();else if(v==='progress')renderProgress();else if(v==='week')renderWeek();else if(v==='year')renderYear();else if(v==='books')renderBooks();else if(v==='stars')renderStars();else if(v==='settings')renderSettings();else renderHistory();
  hydrate();
 }
 const h0=location.hash.slice(1);show(views.includes(h0)?h0:'today');
