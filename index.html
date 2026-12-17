@@ -750,7 +750,7 @@ async function loadAll(){
 async function startSession(session){
  uid=session.user.id;$('#auth').hidden=true;$('#who').textContent='Đang đăng nhập: '+session.user.email;
  try{const o=JSON.parse(localStorage.getItem(LS+'-uid')||'null');if(o&&o!==uid){days={};weeks={};months={}}localStorage.setItem(LS+'-uid',JSON.stringify(uid))}catch(e){}
- try{await loadAll()}catch(e){$('#status').textContent='Chưa kết nối được, dữ liệu vẫn giữ trên máy này'}
+ try{await loadAll()}catch(e){$('#status').textContent='Chưa kết nối được ('+(e?.message||e?.code||'lỗi mạng')+'), dữ liệu vẫn giữ trên máy này'}
 }
 (async()=>{
  const C=window.JOURNAL_CONFIG||{};
