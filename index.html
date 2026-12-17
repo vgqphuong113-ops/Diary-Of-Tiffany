@@ -277,7 +277,7 @@ details summary{cursor:pointer;color:var(--soft);font-weight:500;min-height:44px
    <button class="btn ghost" id="expbtn">Xuất file sao lưu</button></div>
    <p class="muted" id="impMsg"></p>
   </div>
-  <div class="card set"><h2>Tài khoản</h2><p class="muted" id="who"></p><button class="btn ghost" id="logout">Đăng xuất</button></div>
+  <div class="card set"><h2>Tài khoản</h2><p class="muted" id="who"></p><label>Đổi mật khẩu<input type="password" id="chpw" autocomplete="new-password" placeholder="Mật khẩu mới (ít nhất 8 ký tự)"></label><div class="row"><button class="btn" id="chpwbtn">Lưu mật khẩu mới</button><button class="btn ghost" id="logout">Đăng xuất</button></div><p class="muted" id="chmsg"></p></div>
  </section>
 
  <section id="v-history" hidden>
@@ -733,6 +733,7 @@ $('#impfile').onchange=async e=>{
   saveLocal();render();msg.textContent=`Đã nhập ${n} trang và ${Object.keys(map).length} ảnh.`;
  }catch(err){msg.textContent='Không nhập được file này: '+(err?.message||'lỗi')}
 };
+$('#chpwbtn').onclick=async()=>{const p=$('#chpw').value;if(p.length<8){$('#chmsg').textContent='Mật khẩu cần ít nhất 8 ký tự.';return}const{error}=await sb.auth.updateUser({password:p});$('#chmsg').textContent=error?'Chưa đổi được: '+error.message:'Đã đổi mật khẩu. Lần sau đăng nhập trên điện thoại dùng mật khẩu này nhé.';if(!error)$('#chpw').value=''};
 $('#logout').onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem(LS)}catch(e){}location.reload()};
 
 /* supabase */
@@ -754,10 +755,13 @@ async function startSession(session){
 (async()=>{
  const C=window.JOURNAL_CONFIG||{};
  if(!window.supabase||!C.supabaseUrl||!C.supabaseAnonKey){$('#status').textContent='Chưa cấu hình Supabase, đang lưu trên máy này';return}
+ const recovering=/type=recovery/.test(location.hash+location.search);
  sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);
+ const showNewPw=()=>{$('#auth').hidden=false;$('#authForm').hidden=true;$('#newpw').hidden=false};
+ sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')setTimeout(showNewPw,0)});
  const{data:{session}}=await sb.auth.getSession();
- if(session)startSession(session);else $('#auth').hidden=false;
- sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){$('#auth').hidden=false;$('#authForm').hidden=true;$('#newpw').hidden=false;return}if(ev==='SIGNED_IN'&&ses&&ses.user.id!==uid)startSession(ses)});
+ if(session)startSession(session).then(()=>{if(recovering){showNewPw();history.replaceState(null,'',location.pathname+'#today')}});else $('#auth').hidden=false;
+ sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY')return;if(ev==='SIGNED_IN'&&ses&&ses.user.id!==uid)startSession(ses)});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid)loadAll().catch(()=>{})});
  const am=$('#amsg');
  $('#authForm').onsubmit=async e=>{e.preventDefault();am.textContent='Đang đăng nhập...';const{error}=await sb.auth.signInWithPassword({email:$('#aemail').value.trim(),password:$('#apass').value});am.textContent=!error?'':/confirm/i.test(error.message)?'Email chưa được xác nhận. Kiểm tra hộp thư, hoặc tắt Confirm email trong Supabase.':'Sai email hoặc mật khẩu. Bấm Quên mật khẩu để đặt lại.'};
