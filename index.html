@@ -9,16 +9,17 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#f7c9d5">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500;1,600&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#fbeef1,#22151b);--card:light-dark(#fffafb,#2e1d25);--ink:light-dark(#3d2530,#f6e6ec);--soft:light-dark(#8a6773,#c9a9b5);
---rose:light-dark(#e58aa3,#ee9db3);--rose2:light-dark(#f7d3dd,#4a2a37);--gold:light-dark(#b8925a,#dcbb85);--leaf:light-dark(#7c9a6d,#9fbd8f);--line:light-dark(#f0d9e0,#43303a)}
-@supports not (color:light-dark(#fff,#000)){:root{--bg:#fbeef1;--card:#fffafb;--ink:#3d2530;--soft:#8a6773;--rose:#e58aa3;--rose2:#f7d3dd;--gold:#b8925a;--leaf:#7c9a6d;--line:#f0d9e0}}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--bg:light-dark(#ffffff,#ffffff);--card:light-dark(#ffffff,#ffffff);--ink:light-dark(#4a3540,#4a3540);--soft:light-dark(#9a7f8a,#9a7f8a);
+--rose:light-dark(#ef9db5,#ef9db5);--rose2:light-dark(#fde8ef,#fde8ef);--gold:light-dark(#c9a46a,#c9a46a);--leaf:light-dark(#8fbf9a,#8fbf9a);--line:light-dark(#f3e6ec,#f3e6ec);
+--lav:#ece6fb;--mint:#e3f5ec;--peach:#fff0e4;--sky:#e6f1fb}
+@supports not (color:light-dark(#fff,#000)){:root{--bg:#fff;--card:#fff;--ink:#4a3540;--soft:#9a7f8a;--rose:#ef9db5;--rose2:#fde8ef;--gold:#c9a46a;--leaf:#8fbf9a;--line:#f3e6ec}}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500}
@@ -97,18 +98,18 @@ details summary{cursor:pointer;color:var(--soft);font-weight:500;min-height:44px
 .btn.ghost{background:var(--rose2);color:var(--ink)}
 .weekq label{display:grid;gap:6px;margin-bottom:12px;font-weight:500}
 .weekstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:8px 0 4px}
-.weekstat div{background:var(--rose2);border-radius:14px;padding:10px 12px}
+.weekstat div:nth-child(4n+2){background:var(--lav)}.weekstat div:nth-child(4n+3){background:var(--mint)}.weekstat div:nth-child(4n){background:var(--peach)}.weekstat div{background:var(--rose2);border-radius:14px;padding:10px 12px}
 .heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:340px}
 .heat i{aspect-ratio:1;border-radius:6px;background:var(--line);display:block}
 [hidden]{display:none!important}
-.energy{background:linear-gradient(135deg,#fff6f8,#f9e3ea);background:linear-gradient(135deg,light-dark(#fff6f8,#33202a),light-dark(#f9e3ea,#3f2632));border:1px solid var(--line);border-radius:22px;padding:18px 20px;margin-bottom:14px}
+.energy{background:linear-gradient(135deg,var(--rose2),var(--lav) 55%,var(--sky));border:1px solid var(--line);border-radius:22px;padding:18px 20px;margin-bottom:14px}
 .energy .q{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(22px,4vw,28px);line-height:1.25;margin:6px 0 8px}
 .energy .m{font-size:13px;color:var(--gold);font-weight:600}
 .wheelwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
 @media(max-width:700px){.wheelwrap{grid-template-columns:1fr}}
 #wheel{width:100%;max-width:420px;margin:auto;display:block}
 .trio{display:grid;gap:10px}
-.trio div{background:var(--rose2);border-radius:16px;padding:12px 14px}
+.trio div:nth-child(2){background:var(--lav)}.trio div:nth-child(3){background:var(--mint)}.trio div{background:var(--rose2);border-radius:16px;padding:12px 14px}
 .trio b{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:22px;font-weight:600;display:block}
 .pl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .pl div{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card)}
@@ -129,20 +130,20 @@ details summary{cursor:pointer;color:var(--soft);font-weight:500;min-height:44px
 .yr div{background:var(--rose2);border-radius:14px;padding:10px 12px}
 .mem{border-left:3px solid var(--gold);padding:4px 0 4px 12px;margin:10px 0}
 .mem img{width:72px;height:72px;object-fit:cover;border-radius:10px;margin:4px 4px 0 0}
-.themed{background:#f3e7da;padding:0;min-height:300px}
+.themed{background:radial-gradient(circle at 8% 20%,var(--rose2) 0,transparent 32%),radial-gradient(circle at 38% 95%,var(--lav) 0,transparent 30%),radial-gradient(circle at 45% 12%,var(--mint) 0,transparent 22%),radial-gradient(circle at 25% 60%,var(--peach) 0,transparent 30%),#fff;padding:0;min-height:300px}
 .themed .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.themed::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,248,240,.88) 0,rgba(255,244,238,.6) 45%,rgba(255,240,235,0) 75%),linear-gradient(0deg,var(--bg) 0,transparent 22%);z-index:0}
+.themed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(0deg,#fff,transparent);z-index:2;pointer-events:none}
 .themed .in{padding:30px 16px 46px;max-width:1000px}
-.themed #hero{position:absolute;right:max(0px,calc(50% - 520px));bottom:0;height:min(330px,100%);width:auto;z-index:1;-webkit-mask-image:radial-gradient(ellipse 50% 52% at 50% 45%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 50% 52% at 50% 45%,#000 70%,transparent 100%)}
-.yrbig{font-family:"Great Vibes",cursive;font-size:clamp(64px,12vw,96px);line-height:.9;color:#6a1e30;text-shadow:0 0 12px #fff8ee}
-.themed h1{color:#4b1c2a;text-shadow:0 0 10px #fff8ee}
-.themed .word{color:#8a5a3a;font-weight:600;letter-spacing:2px}
-.themed p{color:#5a3a42}
+.themed #hero{position:absolute;right:max(0px,calc(50% - 520px));bottom:0;height:min(330px,100%);width:auto;z-index:1;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%)}
+.yrbig{font-family:"Great Vibes",cursive;font-size:clamp(64px,12vw,96px);line-height:.9;color:#e48aa8;text-shadow:0 0 12px #fff}
+.themed h1{color:#5a3445;text-shadow:0 0 10px #fff}
+.themed .word{color:#b48a5a;font-weight:600;letter-spacing:2px}
+.themed p{color:#8a6b78}
 .credit{position:absolute;right:8px;bottom:4px;font-size:10px;color:#8a6773;z-index:2}
 @media(max-width:640px){.themed #hero{height:240px;right:-40px;opacity:.9}.themed .in{padding-right:120px}}
 .gimg{position:relative;margin:-18px -18px 12px;height:120px;overflow:hidden;border-radius:22px 22px 0 0}
-.gimg img{width:100%;height:100%;object-fit:cover;filter:sepia(.15) saturate(.9) brightness(1.04)}
-.gimg span{position:absolute;left:12px;bottom:10px;background:#f7efe0;color:#6b2e3a;font:italic 600 14px "Cormorant Garamond",serif;padding:3px 9px;transform:rotate(-2deg);box-shadow:0 3px 8px rgba(90,60,40,.25);clip-path:polygon(0 4%,6% 0,18% 3%,34% 0,52% 4%,70% 0,86% 3%,100% 0,99% 50%,100% 96%,82% 100%,64% 97%,46% 100%,28% 96%,12% 100%,0 97%,1% 50%)}
+.gimg img{width:100%;height:100%;object-fit:cover;filter:brightness(1.05) saturate(.95)}
+.gimg span{position:absolute;left:12px;bottom:10px;background:#fff;color:#b25a7a;font:italic 600 14px "Cormorant Garamond",serif;padding:3px 9px;transform:rotate(-2deg);box-shadow:0 3px 8px rgba(90,60,40,.25);clip-path:polygon(0 4%,6% 0,18% 3%,34% 0,52% 4%,70% 0,86% 3%,100% 0,99% 50%,100% 96%,82% 100%,64% 97%,46% 100%,28% 96%,12% 100%,0 97%,1% 50%)}
 .auth{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:16px}
 .auth form:not([hidden]){display:grid}
 .auth form{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;width:min(400px,100%);display:grid;gap:12px}
@@ -411,13 +412,13 @@ try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){days=o.days||{};w
 
 /* tulips */
 const THEMES={
- 2027:{motto:'steady & blooming',bg:'y2027/bg.jpg',hero:'y2027/athena.jpg',heroAlt:'Nữ thần Athena bay giữa mây hồng',credit:'Athena © applibot',
+ 2027:{motto:'steady & blooming',hero:'y2027/tulips.jpg',heroAlt:'Hoa tulip hồng trên nền trắng',
   photos:{health:['y2027/health.jpg','Reach 46 kg'],study:['y2027/study.jpg',"Master's degree · lawyer course"],finance:['y2027/finance.jpg','Earn 25M+ · save 60M'],spirit:['y2027/spirit.jpg','Pray 15 min · pagodas'],family:['y2027/family.jpg','Call home · family holidays'],friends:['y2027/friends.jpg','Kind friends · 20 books'],love:['y2027/love.jpg','A healthy first love']}}
 };
 function themeFor(y){const ks=Object.keys(THEMES).map(Number).filter(k=>k<=y+1).sort((a,b)=>b-a);return ks.length?[ks[0],THEMES[ks[0]]]:[null,null]}
 const [TY,TH]=themeFor(+todayK().slice(0,4));
 const asset=u=>typeof ASSET_BASE==='string'?ASSET_BASE+u:u;
-if(TH){const h=$('#hdr');h.classList.add('themed');$('#hbg').src=asset(TH.bg);$('#hbg').hidden=false;const hr=$('#hero');hr.src=asset(TH.hero);hr.alt=TH.heroAlt;hr.hidden=false;$('#yrbig').textContent=TY;$('#yrbig').hidden=false;$('#motto').textContent=TH.motto;$('#tulips').style.display='none';if(TH.credit){$('#credit').textContent=TH.credit;$('#credit').hidden=false}}
+if(TH){const h=$('#hdr');h.classList.add('themed');if(TH.bg){$('#hbg').src=asset(TH.bg);$('#hbg').hidden=false}const hr=$('#hero');hr.src=asset(TH.hero);hr.alt=TH.heroAlt;hr.hidden=false;$('#yrbig').textContent=TY;$('#yrbig').hidden=false;$('#motto').textContent=TH.motto;$('#tulips').style.display='none';if(TH.credit){$('#credit').textContent=TH.credit;$('#credit').hidden=false}}
 const gimg=id=>{const p=TH?.photos?.[id];return p?`<div class="gimg"><img src="${asset(p[0])}" alt="" loading="lazy"><span>${esc(p[1])}</span></div>`:''};
 {const svg=$('#tulips');let s='';const cols=['#f39bb3','#f7b7c8','#ec8aa6','#fac9d5','#e77f9d'];
 for(let i=0;i<34;i++){const x=i*27+((i*37)%13),h=34+((i*53)%40),c=cols[i%5];
