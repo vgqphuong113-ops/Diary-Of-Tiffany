@@ -143,6 +143,7 @@ details summary{cursor:pointer;color:var(--soft);font-weight:500;min-height:44px
 .gimg img{width:100%;height:100%;object-fit:cover;filter:sepia(.15) saturate(.9) brightness(1.04)}
 .gimg span{position:absolute;left:12px;bottom:10px;background:#f7efe0;color:#6b2e3a;font:italic 600 14px "Cormorant Garamond",serif;padding:3px 9px;transform:rotate(-2deg);box-shadow:0 3px 8px rgba(90,60,40,.25);clip-path:polygon(0 4%,6% 0,18% 3%,34% 0,52% 4%,70% 0,86% 3%,100% 0,99% 50%,100% 96%,82% 100%,64% 97%,46% 100%,28% 96%,12% 100%,0 97%,1% 50%)}
 .auth{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:16px}
+.auth form:not([hidden]){display:grid}
 .auth form{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;width:min(400px,100%);display:grid;gap:12px}
 .auth input,#v-settings input[type=password],#v-settings input[type=email]{width:100%;border:1px solid var(--line);background:light-dark(#fff,#24161d);border-radius:14px;padding:11px 13px;font-size:16px}
 .set label{display:grid;gap:6px;margin-bottom:12px;font-weight:500}
@@ -302,7 +303,14 @@ details summary{cursor:pointer;color:var(--soft);font-weight:500;min-height:44px
   <input type="password" id="apass" placeholder="Mật khẩu (ít nhất 6 ký tự)" autocomplete="current-password" required minlength="6">
   <button class="btn" type="submit">Đăng nhập</button>
   <button class="btn ghost" type="button" id="signup">Tạo tài khoản lần đầu</button>
+  <button class="btn ghost" type="button" id="forgot">Quên mật khẩu</button>
   <p class="muted" id="amsg" style="margin:0"></p>
+ </form>
+ <form id="newpw" hidden>
+  <h2>Đặt mật khẩu mới</h2>
+  <input type="password" id="npass" placeholder="Mật khẩu mới (ít nhất 12 ký tự)" autocomplete="new-password" required minlength="8">
+  <button class="btn" type="submit">Lưu mật khẩu</button>
+  <p class="muted" id="nmsg" style="margin:0"></p>
  </form>
 </div>
 <script src="supabase.js"></script>
@@ -745,10 +753,12 @@ async function startSession(session){
  sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);
  const{data:{session}}=await sb.auth.getSession();
  if(session)startSession(session);else $('#auth').hidden=false;
- sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_IN'&&ses&&ses.user.id!==uid)startSession(ses)});
+ sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){$('#auth').hidden=false;$('#authForm').hidden=true;$('#newpw').hidden=false;return}if(ev==='SIGNED_IN'&&ses&&ses.user.id!==uid)startSession(ses)});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid)loadAll().catch(()=>{})});
  const am=$('#amsg');
- $('#authForm').onsubmit=async e=>{e.preventDefault();am.textContent='Đang đăng nhập...';const{error}=await sb.auth.signInWithPassword({email:$('#aemail').value.trim(),password:$('#apass').value});am.textContent=error?'Sai email hoặc mật khẩu.':''};
+ $('#authForm').onsubmit=async e=>{e.preventDefault();am.textContent='Đang đăng nhập...';const{error}=await sb.auth.signInWithPassword({email:$('#aemail').value.trim(),password:$('#apass').value});am.textContent=!error?'':/confirm/i.test(error.message)?'Email chưa được xác nhận. Kiểm tra hộp thư, hoặc tắt Confirm email trong Supabase.':'Sai email hoặc mật khẩu. Bấm Quên mật khẩu để đặt lại.'};
+ $('#forgot').onclick=async()=>{const email=$('#aemail').value.trim();if(!email){am.textContent='Nhập email trước rồi bấm Quên mật khẩu.';return}am.textContent='Đang gửi...';const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});am.textContent=error?'Chưa gửi được: '+error.message:'Đã gửi email. Mở email, bấm link đặt lại mật khẩu, web sẽ mở ra để bạn nhập mật khẩu mới.'};
+ $('#newpw').onsubmit=async e=>{e.preventDefault();const{error}=await sb.auth.updateUser({password:$('#npass').value});if(error){$('#nmsg').textContent='Chưa lưu được: '+error.message;return}$('#newpw').hidden=true;$('#auth').hidden=true;toast('Đã đổi mật khẩu')};
  $('#signup').onclick=async()=>{const email=$('#aemail').value.trim(),password=$('#apass').value;if(!email||password.length<6){am.textContent='Nhập email và mật khẩu ít nhất 6 ký tự.';return}
   const{data,error}=await sb.auth.signUp({email,password});am.textContent=error?'Không tạo được: '+error.message:data.session?'':'Kiểm tra email để xác nhận, rồi quay lại đăng nhập.'};
 })();
